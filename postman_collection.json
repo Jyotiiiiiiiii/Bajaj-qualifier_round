@@ -1,0 +1,139 @@
+{
+  "info": {
+    "name": "BFHL API - Chitkara University",
+    "description": "REST API for mathematical and AI operations",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": ["{{base_url}}"],
+          "path": ["health"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Fibonacci Series",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fibonacci\": 7\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/bfhl",
+          "host": ["{{base_url}}"],
+          "path": ["bfhl"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Prime Numbers",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"prime\": [2, 4, 7, 9, 11]\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/bfhl",
+          "host": ["{{base_url}}"],
+          "path": ["bfhl"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "LCM",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"lcm\": [12, 18, 24]\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/bfhl",
+          "host": ["{{base_url}}"],
+          "path": ["bfhl"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "HCF",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hcf\": [24, 36, 60]\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/bfhl",
+          "host": ["{{base_url}}"],
+          "path": ["bfhl"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "AI Query",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"AI\": \"What is the capital city of Maharashtra?\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/bfhl",
+          "host": ["{{base_url}}"],
+          "path": ["bfhl"]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000",
+      "type": "string"
+    }
+  ]
+}

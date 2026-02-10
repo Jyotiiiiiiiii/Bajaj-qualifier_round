@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BFHL API - Developer Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .status-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.online {
+            background-color: #4CAF50;
+        }
+
+        .status-dot.offline {
+            background-color: #f44336;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .status-text {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            background: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background-color: #f5f5ff;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-size: 0.9em;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .response-box {
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 20px;
+            min-height: 150px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            color: #333;
+        }
+
+        .response-box.loading {
+            color: #667eea;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .response-box.success {
+            background: #f0f8f0;
+            border-color: #4CAF50;
+            color: #2e7d32;
+        }
+
+        .response-box.error {
+            background: #fff0f0;
+            border-color: #f44336;
+            color: #c62828;
+        }
+
+        .json-key {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .json-string {
+            color: #4CAF50;
+        }
+
+        .json-number {
+            color: #ff9800;
+        }
+
+        .json-boolean {
+            color: #2196F3;
+        }
+
+        .json-null {
+            color: #9e9e9e;
+        }
+
+        .health-status {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 6px;
+        }
+
+        .health-status.online {
+            background: #f0f8f0;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .health-status.offline {
+            background: #fff0f0;
+            border-left: 4px solid #f44336;
+        }
+
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 50px;
+            padding: 20px;
+            opacity: 0.8;
+        }
+
+        .example-info {
+            background: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #1565c0;
+        }
+
+        .operation-select {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .operation-btn {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .operation-btn:hover {
+            border-color: #667eea;
+            background: #f5f5ff;
+        }
+
+        .operation-btn.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .array-input {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .array-item-input {
+            display: flex;
+            gap: 8px;
+        }
+
+        .array-item-input input {
+            flex: 1;
+        }
+
+        .array-item-input button {
+            padding: 8px 12px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .array-item-input button:hover {
+            background: #d32f2f;
+        }
+
+        .add-item-btn {
+            padding: 8px 16px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+
+        .add-item-btn:hover {
+            background: #45a049;
+        }
+
+        .quick-test {
+            background: #fff9c4;
+            border-left: 4px solid #fbc02d;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #f57f17;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🚀 BFHL API Dashboard</h1>
+            <p>Chitkara University Qualifier 1 - Interactive API Tester</p>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-dot online" id="statusDot"></div>
+                <div>
+                    <div class="status-text">API Status</div>
+                    <small id="statusText">Checking...</small>
+                </div>
+            </div>
+            <div class="status-item">
+                <div class="status-text" id="healthCheck">Testing Health Endpoint...</div>
+            </div>
+            <button class="btn btn-secondary" onclick="checkHealth()">Check Health</button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('fibonacci')">Fibonacci</button>
+            <button class="tab-button" onclick="switchTab('prime')">Prime Numbers</button>
+            <button class="tab-button" onclick="switchTab('lcm')">LCM</button>
+            <button class="tab-button" onclick="switchTab('hcf')">HCF</button>
+            <button class="tab-button" onclick="switchTab('ai')">AI Query</button>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Fibonacci -->
+            <div id="fibonacci-tab" class="card">
+                <h2>Generate Fibonacci Series</h2>
+                <div class="example-info">
+                    📝 Generate Fibonacci series up to N terms
+                </div>
+                <div class="form-group">
+                    <label>Number of Terms:</label>
+                    <input type="number" id="fibInput" value="7" placeholder="Enter number (e.g., 7)" min="0">
+                </div>
+                <div class="quick-test">
+                    <strong>Quick Test:</strong> Try 10 or 15 to see longer series
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="testFibonacci()">Send Request</button>
+                    <button class="btn btn-secondary" onclick="clearFib()">Clear</button>
+                </div>
+                <div id="fibResponse" class="response-box"></div>
+            </div>
+
+            <!-- Prime Numbers -->
+            <div id="prime-tab" class="card hidden">
+                <h2>Filter Prime Numbers</h2>
+                <div class="example-info">
+                    📝 Find all prime numbers from the given array
+                </div>
+                <div class="form-group">
+                    <label>Numbers (comma-separated):</label>
+                    <input type="text" id="primeInput" value="2,4,7,9,11,13,15,17" placeholder="e.g., 2,4,7,9,11">
+                </div>
+                <div class="quick-test">
+                    <strong>Quick Test:</strong> Try: 2,3,4,5,6,7,8,9,10
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="testPrime()">Send Request</button>
+                    <button class="btn btn-secondary" onclick="clearPrime()">Clear</button>
+                </div>
+                <div id="primeResponse" class="response-box"></div>
+            </div>
+
+            <!-- LCM -->
+            <div id="lcm-tab" class="card hidden">
+                <h2>Calculate LCM</h2>
+                <div class="example-info">
+                    📝 Find the Least Common Multiple of the given numbers
+                </div>
+                <div class="form-group">
+                    <label>Numbers (comma-separated):</label>
+                    <input type="text" id="lcmInput" value="12,18,24" placeholder="e.g., 12,18,24">
+                </div>
+                <div class="quick-test">
+                    <strong>Quick Test:</strong> Try: 4,6,8 (LCM = 24)
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="testLcm()">Send Request</button>
+                    <button class="btn btn-secondary" onclick="clearLcm()">Clear</button>
+                </div>
+                <div id="lcmResponse" class="response-box"></div>
+            </div>
+
+            <!-- HCF -->
+            <div id="hcf-tab" class="card hidden">
+                <h2>Calculate HCF (GCD)</h2>
+                <div class="example-info">
+                    📝 Find the Highest Common Factor (Greatest Common Divisor) of the given numbers
+                </div>
+                <div class="form-group">
+                    <label>Numbers (comma-separated):</label>
+                    <input type="text" id="hcfInput" value="24,36,60" placeholder="e.g., 24,36,60">
+                </div>
+                <div class="quick-test">
+                    <strong>Quick Test:</strong> Try: 20,30,40 (HCF = 10)
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="testHcf()">Send Request</button>
+                    <button class="btn btn-secondary" onclick="clearHcf()">Clear</button>
+                </div>
+                <div id="hcfResponse" class="response-box"></div>
+            </div>
+
+            <!-- AI -->
+            <div id="ai-tab" class="card hidden">
+                <h2>Ask AI Assistant</h2>
+                <div class="example-info">
+                    📝 Ask any question and get AI response (powered by Google Gemini)
+                </div>
+                <div class="form-group">
+                    <label>Question:</label>
+                    <textarea id="aiInput" placeholder="e.g., What is the capital of Maharashtra?">What is the capital of India?</textarea>
+                </div>
+                <div class="quick-test">
+                    <strong>Quick Test:</strong> Try: "What is 2+2?" or "Capital of France?"
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="testAi()">Send Request</button>
+                    <button class="btn btn-secondary" onclick="clearAi()">Clear</button>
+                </div>
+                <div id="aiResponse" class="response-box"></div>
+            </div>
+
+            <!-- Response Panel -->
+            <div class="card">
+                <h2>📊 Raw Response</h2>
+                <div id="rawResponse" class="response-box" style="height: 500px;">
+                    Response will appear here...
+                </div>
+                <div class="button-group" style="margin-top: 15px;">
+                    <button class="btn btn-secondary" onclick="copyResponse()">📋 Copy Response</button>
+                    <button class="btn btn-secondary" onclick="clearAllResponses()">🗑️ Clear All</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>🎓 Chitkara University Qualifier 1 | Feb 10, 2026</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">Make sure Flask API is running: <code>python bajaj.py</code></p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000';
+
+        // Check API Health
+        async function checkHealth() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                
+                document.getElementById('statusDot').className = 'status-dot online';
+                document.getElementById('statusText').textContent = '✓ Online';
+                document.getElementById('healthCheck').textContent = `✓ API is running | Email: ${data.official_email}`;
+                
+                showResponse(data, 'rawResponse', 'success');
+            } catch (error) {
+                document.getElementById('statusDot').className = 'status-dot offline';
+                document.getElementById('statusText').textContent = '✗ Offline';
+                document.getElementById('healthCheck').textContent = '✗ API is not responding';
+                showError(`API Connection Error: ${error.message}`, 'rawResponse');
+            }
+        }
+
+        // Switch Tabs
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('[id$="-tab"]').forEach(el => el.classList.add('hidden'));
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            
+            // Show selected tab
+            document.getElementById(`${tabName}-tab`).classList.remove('hidden');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        // Test Fibonacci
+        async function testFibonacci() {
+            const n = parseInt(document.getElementById('fibInput').value);
+            
+            if (isNaN(n) || n < 0) {
+                showError('Please enter a valid non-negative number', 'fibResponse');
+                return;
+            }
+            
+            showLoading('fibResponse');
+            
+            try {
+                const response = await fetch(`${API_BASE}/bfhl`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ fibonacci: n })
+                });
+                
+                const data = await response.json();
+                showResponse(data, 'fibResponse', response.ok ? 'success' : 'error');
+                showResponse(data, 'rawResponse', response.ok ? 'success' : 'error');
+            } catch (error) {
+                showError(error.message, 'fibResponse');
+            }
+        }
+
+        // Test Prime
+        async function testPrime() {
+            const input = document.getElementById('primeInput').value;
+            const numbers = input.split(',').map(x => parseInt(x.trim())).filter(x => !isNaN(x));
+            
+            if (numbers.length === 0) {
+                showError('Please enter valid numbers', 'primeResponse');
+                return;
+            }
+            
+            showLoading('primeResponse');
+            
+            try {
+                const response = await fetch(`${API_BASE}/bfhl`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prime: numbers })
+                });
+                
+                const data = await response.json();
+                showResponse(data, 'primeResponse', response.ok ? 'success' : 'error');
+                showResponse(data, 'rawResponse', response.ok ? 'success' : 'error');
+            } catch (error) {
+                showError(error.message, 'primeResponse');
+            }
+        }
+
+        // Test LCM
+        async function testLcm() {
+            const input = document.getElementById('lcmInput').value;
+            const numbers = input.split(',').map(x => parseInt(x.trim())).filter(x => !isNaN(x));
+            
+            if (numbers.length === 0) {
+                showError('Please enter valid numbers', 'lcmResponse');
+                return;
+            }
+            
+            showLoading('lcmResponse');
+            
+            try {
+                const response = await fetch(`${API_BASE}/bfhl`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lcm: numbers })
+                });
+                
+                const data = await response.json();
+                showResponse(data, 'lcmResponse', response.ok ? 'success' : 'error');
+                showResponse(data, 'rawResponse', response.ok ? 'success' : 'error');
+            } catch (error) {
+                showError(error.message, 'lcmResponse');
+            }
+        }
+
+        // Test HCF
+        async function testHcf() {
+            const input = document.getElementById('hcfInput').value;
+            const numbers = input.split(',').map(x => parseInt(x.trim())).filter(x => !isNaN(x));
+            
+            if (numbers.length === 0) {
+                showError('Please enter valid numbers', 'hcfResponse');
+                return;
+            }
+            
+            showLoading('hcfResponse');
+            
+            try {
+                const response = await fetch(`${API_BASE}/bfhl`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ hcf: numbers })
+                });
+                
+                const data = await response.json();
+                showResponse(data, 'hcfResponse', response.ok ? 'success' : 'error');
+                showResponse(data, 'rawResponse', response.ok ? 'success' : 'error');
+            } catch (error) {
+                showError(error.message, 'hcfResponse');
+            }
+        }
+
+        // Test AI
+        async function testAi() {
+            const question = document.getElementById('aiInput').value.trim();
+            
+            if (!question) {
+                showError('Please enter a question', 'aiResponse');
+                return;
+            }
+            
+            showLoading('aiResponse');
+            
+            try {
+                const response = await fetch(`${API_BASE}/bfhl`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ AI: question })
+                });
+                
+                const data = await response.json();
+                showResponse(data, 'aiResponse', response.ok ? 'success' : 'error');
+                showResponse(data, 'rawResponse', response.ok ? 'success' : 'error');
+            } catch (error) {
+                showError(error.message, 'aiResponse');
+            }
+        }
+
+        // Display Response
+        function showResponse(data, elementId, status) {
+            const element = document.getElementById(elementId);
+            element.className = `response-box ${status}`;
+            element.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+        }
+
+        // Show Error
+        function showError(message, elementId) {
+            const element = document.getElementById(elementId);
+            element.className = 'response-box error';
+            element.innerHTML = `<pre>❌ Error: ${message}</pre>`;
+        }
+
+        // Show Loading
+        function showLoading(elementId) {
+            const element = document.getElementById(elementId);
+            element.className = 'response-box loading';
+            element.innerHTML = '<div><div class="loader"></div>Sending Request...</div>';
+        }
+
+        // Clear Functions
+        function clearFib() {
+            document.getElementById('fibInput').value = '7';
+            document.getElementById('fibResponse').innerHTML = '';
+        }
+
+        function clearPrime() {
+            document.getElementById('primeInput').value = '';
+            document.getElementById('primeResponse').innerHTML = '';
+        }
+
+        function clearLcm() {
+            document.getElementById('lcmInput').value = '';
+            document.getElementById('lcmResponse').innerHTML = '';
+        }
+
+        function clearHcf() {
+            document.getElementById('hcfInput').value = '';
+            document.getElementById('hcfResponse').innerHTML = '';
+        }
+
+        function clearAi() {
+            document.getElementById('aiInput').value = '';
+            document.getElementById('aiResponse').innerHTML = '';
+        }
+
+        function clearAllResponses() {
+            document.getElementById('fibResponse').innerHTML = '';
+            document.getElementById('primeResponse').innerHTML = '';
+            document.getElementById('lcmResponse').innerHTML = '';
+            document.getElementById('hcfResponse').innerHTML = '';
+            document.getElementById('aiResponse').innerHTML = '';
+            document.getElementById('rawResponse').innerHTML = 'Response will appear here...';
+        }
+
+        function copyResponse() {
+            const text = document.getElementById('rawResponse').innerText;
+            if (text && text !== 'Response will appear here...') {
+                navigator.clipboard.writeText(text);
+                alert('✓ Response copied to clipboard!');
+            } else {
+                alert('No response to copy');
+            }
+        }
+
+        // Check health on load
+        window.addEventListener('load', checkHealth);
+    </script>
+</body>
+</html>
